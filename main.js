@@ -275,7 +275,7 @@
     show(0);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) show(+e.target.dataset.chapter);
-    }, { rootMargin: "-45% 0px -45% 0px" });
+    }, { rootMargin: innerWidth < 768 ? "-72% 0px -27% 0px" : "-45% 0px -45% 0px" }); // phones read the words under the phone
     chaps.forEach((c) => io.observe(c));
     if (MOTION) {
       const stage = $(".product__stage", product);
@@ -654,6 +654,8 @@
         sv(el, "--s", f(s, 5));
         sv(el, "--r", f(-THETA * e));
         sv(el, "--shadow", f(1 - sstep(0.6, 1, s)));
+        // Once the camera starts past a stamp, its name fades before it can reach the screen edge.
+        sv(el, "--cap", f(1 - sstep(0.01, 0.12, e)));
       });
       sv(cpin, "--title-o", f((1 - sstep(-0.85, -0.5, z)) * titleIn));
       sv(cpin, "--bar-o", f(sstep(-0.55, -0.15, z)));
@@ -755,9 +757,11 @@
     });
   }
 
-  /* ---------- Waitlist (front end only) ---------- */
-  // To connect a backend, set window.RUMAZI_WAITLIST_ENDPOINT to a URL that accepts
-  // POST { email, city, source } as JSON. Without it, sign-ups are kept in this browser only.
+  /* ---------- Waitlist ---------- */
+  // Sign-ups go to the site_waitlist table in Supabase. The publishable key is public by design:
+  // the table only lets visitors add a row (email, city, source); nobody can read rows back through it.
+  const WAITLIST_URL = "https://ajrurzioarfkagpuxfnb.supabase.co/rest/v1/site_waitlist";
+  const WAITLIST_KEY = "sb_publishable_xp3JiB50mBYHn1S_XjzOAg_rIoEqZKS";
   const KEY = "rumazi.waitlist.v1";
   const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
   const store = {
@@ -765,9 +769,11 @@
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode */ } },
   };
   const send = async (payload) => {
-    const url = window.RUMAZI_WAITLIST_ENDPOINT;
-    if (!url) { await new Promise((r) => setTimeout(r, 900)); return; }
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const res = await fetch(WAITLIST_URL, {
+      method: "POST",
+      headers: { apikey: WAITLIST_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(payload),
+    });
     if (!res.ok) throw new Error("waitlist " + res.status);
   };
   const roots = $$("[data-waitlist-root]");
@@ -809,7 +815,7 @@
       e.preventDefault();
       const email = input.value.trim();
       if (!email) { setError("Enter your email address to join."); input.focus(); return; }
-      if (!EMAIL_RE.test(email)) { setError("That doesn’t look like a full email address. Try name@example.com."); input.focus(); return; }
+      if (email.length > 254 || !EMAIL_RE.test(email)) { setError("That doesn’t look like a full email address. Try name@example.com."); input.focus(); return; }
       setError("");
       form.classList.add("is-loading");
       btn.disabled = true; btn.setAttribute("aria-label", "Joining the waitlist");
@@ -831,7 +837,7 @@
         state.city = state.city === chip.dataset.city ? null : chip.dataset.city;
         store.set(state);
         paintDone(state);
-        if (state.city && window.RUMAZI_WAITLIST_ENDPOINT && state.email) send({ email: state.email, city: state.city, source: "city" }).catch(() => {});
+        if (state.city && state.email) send({ email: state.email, city: state.city, source: "city" }).catch(() => {});
       });
     });
   });

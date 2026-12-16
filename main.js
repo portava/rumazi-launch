@@ -22,6 +22,28 @@
     navIO.observe(sentinel);
   }
 
+  // Move the journal and street at different depths as the visitor explores.
+  if (hero) {
+    const updateDepth = () => {
+      const drift = reduce.matches ? 0 : Math.min(window.scrollY * .18, 95);
+      hero.style.setProperty("--drift", drift + "px");
+    };
+    const center = () => {
+      hero.style.setProperty("--turn", "0deg");
+      hero.style.setProperty("--tilt", "0deg");
+    };
+    hero.addEventListener("pointermove", event => {
+      if (reduce.matches || event.pointerType !== "mouse") return;
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty("--turn", ((event.clientX - rect.left) / rect.width - .5) * 22 + "deg");
+      hero.style.setProperty("--tilt", (.5 - (event.clientY - rect.top) / rect.height) * 14 + "deg");
+    });
+    hero.addEventListener("pointerleave", center);
+    window.addEventListener("scroll", updateDepth, { passive: true });
+    reduce.addEventListener("change", () => { center(); updateDepth(); });
+    updateDepth();
+  }
+
   /* ---------- Reveal-on-enter ---------- */
   const revealIO = new IntersectionObserver(
     (entries) => {
@@ -37,91 +59,17 @@
   document.querySelectorAll(".in-view").forEach((el) => revealIO.observe(el));
 
   /* ---------- Screen to street: a phone-sized window opens into the city ---------- */
-  const rv = document.querySelector("[data-reveal]");
-  if (rv) {
-    const sticky = rv.querySelector(".reveal__sticky");
-    const media = rv.querySelector(".reveal__media");
-    const img = media.querySelector("img");
-    const scrim = rv.querySelector(".reveal__scrim");
-    const before = rv.querySelector(".reveal__before");
-    const after = rv.querySelector(".reveal__after");
-    const place = rv.querySelector(".reveal__place");
-
-    let target = 0, cur = 0, raf = 0, active = false, geom = null;
-
-    const measureGeom = () => {
-      const vw = sticky.clientWidth, vh = sticky.clientHeight;
-      const mobile = vw < 768;
-      // a tall phone-shaped window, sized to the viewport
-      let H = Math.min(vh * (mobile ? 0.5 : 0.68), 640);
-      let W = H / 2.05;
-      if (mobile) { W = Math.min(W, vw * 0.5); H = W * 2.05; }
-      geom = { vw, vh, W, H, R: mobile ? 32 : 44 };
-      sticky.style.setProperty("--pw", W.toFixed(1) + "px");
-      sticky.style.setProperty("--ph", H.toFixed(1) + "px");
-    };
-
-    const render = (p) => {
-      if (!geom) measureGeom();
-      const { vw, vh, W, H, R } = geom;
-      const e = easeInOut(clamp((p - 0.2) / 0.5));
-      const ix = ((vw - W) / 2) * (1 - e);
-      const iy = ((vh - H) / 2) * (1 - e);
-      media.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${(R * (1 - e)).toFixed(1)}px)`;
-      img.style.transform = `scale(${(1.22 - 0.22 * e).toFixed(4)})`;
-      const out = clamp((p - 0.06) / 0.18);
-      before.style.opacity = (1 - out).toFixed(3);
-      before.style.transform = `translateY(${(-36 * out).toFixed(1)}px)`;
-      const inn = clamp((p - 0.62) / 0.16);
-      after.style.opacity = inn.toFixed(3);
-      after.style.transform = `translateY(${(28 * (1 - inn)).toFixed(1)}px)`;
-      scrim.style.opacity = (0.25 * e + 0.75 * inn).toFixed(3);
-      place.style.opacity = clamp((p - 0.74) / 0.12).toFixed(3);
-    };
-
-    const readTarget = () => {
-      const r = rv.getBoundingClientRect();
-      const total = r.height - sticky.offsetHeight;
-      target = total > 0 ? clamp(-r.top / total) : 0;
-    };
-
-    const tick = () => {
-      readTarget();
-      cur += (target - cur) * 0.16;
-      if (Math.abs(target - cur) < 0.0004) cur = target;
-      render(cur);
-      raf = active || cur !== target ? requestAnimationFrame(tick) : 0;
-    };
-
-    const setup = () => {
-      if (reduce.matches) {
-        rv.classList.add("is-static");
-        [media, img, before, after, scrim, place].forEach((el) => el.removeAttribute("style"));
-        active = false;
-        return;
-      }
-      rv.classList.remove("is-static");
-      measureGeom();
-      readTarget();
-      cur = target;
-      render(cur);
-    };
-
-    // Runs only while the section is on screen: no global scroll listener.
-    new IntersectionObserver(([entry]) => {
-      active = entry.isIntersecting && !reduce.matches;
-      if (active && !raf) raf = requestAnimationFrame(tick);
-    }).observe(rv);
-
-    let rz = 0;
-    window.addEventListener("resize", () => {
-      cancelAnimationFrame(rz);
-      rz = requestAnimationFrame(() => { geom = null; if (!reduce.matches) { measureGeom(); render(cur); } });
-    });
-    reduce.addEventListener?.("change", setup);
-    setup();
+  const routeFiles = new Map();
+  function routeFile(path) {
+    if (!routeFiles.has(path)) {
+      const loading = fetch(path).then(async response => {
+        if (!response.ok) throw new Error("Route unavailable");
+        return URL.createObjectURL(await response.blob());
+      }).catch(error => { routeFiles.delete(path); throw error; });
+      routeFiles.set(path, loading);
+    }
+    return routeFiles.get(path);
   }
-
   /* ---------- Manifesto: words light up as you read down ---------- */
   const man = document.querySelector("[data-manifesto]");
   if (man) {
@@ -179,11 +127,83 @@
       buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
       window.dispatchEvent(new CustomEvent("rumazi:city", { detail: { index: i, lat: +buttons[i].dataset.lat, lng: +buttons[i].dataset.lng } }));
     };
-    buttons.forEach((b, i) => {
-      b.addEventListener("click", () => show(i));
-      b.addEventListener("focus", () => show(i));
-      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i); });
+    const compact = window.matchMedia("(max-height:520px)");
+    const stage = cities.querySelector(".cities__grid");
+    const films = [...cities.querySelector(".street-films").children];
+    let queued = false;
+    let visibleCity = -1;
+    let progress = 0;
+    function seek(video) {
+      if (video !== films[visibleCity] || !Number.isFinite(video.duration) || video.seeking) return;
+      const start = Number(video.dataset.start || 0);
+      const time = start + progress * Math.max(0, video.duration - start - 1 / 24);
+      if (Math.abs(video.currentTime - time) > 1 / 48) video.currentTime = time;
+    }
+    const loadingRoutes = new WeakSet();
+    async function loadRoute(index) {
+      const video = films[index];
+      if (!video?.dataset.route || loadingRoutes.has(video) || video.hasAttribute("src")) return;
+      loadingRoutes.add(video);
+      try {
+        // A complete local blob stays seekable even on hosts without HTTP range support.
+        video.preload = "auto";
+        video.src = await routeFile(video.dataset.route);
+      } catch {
+        loadingRoutes.delete(video);
+      }
+    }
+    films.forEach(video => {
+      video.addEventListener("loadedmetadata", () => seek(video));
+      video.addEventListener("seeked", () => seek(video));
     });
+    function paint(position) {
+      const city = Math.min(buttons.length - 1, Math.floor(position));
+      progress = reduce.matches || compact.matches ? .35 : clamp(position - city);
+      if (city !== visibleCity) {
+        visibleCity = city;
+        show(city);
+        films.forEach((video, i) => video.classList.toggle("is-current", i === city));
+        loadRoute(city);
+      }
+      if (progress > .7) loadRoute(city + 1);
+      if (progress < .25) loadRoute(city - 1);
+      buttons[city].style.setProperty("--walk-progress", progress.toFixed(4));
+      seek(films[city]);
+    }
+    function updateCamera() {
+      queued = false;
+      const bounds = cities.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+      const calm = reduce.matches || compact.matches;
+      const travel = Math.max(1, cities.offsetHeight - stage.offsetHeight);
+      const position = clamp(-bounds.top / travel) * (buttons.length - .0001);
+      const open = calm ? 1 : easeInOut(clamp(position / .44));
+      const width = Math.min(stage.clientWidth * .5, stage.clientHeight * .27);
+      stage.style.setProperty("--pw", width + "px");
+      stage.style.setProperty("--ph", width * 2 + "px");
+      stage.style.setProperty("--inset-x", (stage.clientWidth - width) * .5 * (1-open) + "px");
+      stage.style.setProperty("--inset-y", (stage.clientHeight - width*2) * .5 * (1-open) + "px");
+      stage.style.setProperty("--radius", 36 * (1-open) + "px");
+      stage.style.setProperty("--intro", calm ? 0 : 1-clamp(position/.18));
+      stage.style.setProperty("--invitation", calm ? 0 : clamp((position-.27)/.15)*clamp((.85-position)/.25));
+      stage.style.setProperty("--controls", calm ? 1 : clamp((position-.73)/.16));
+      stage.querySelector(".cities__copy").inert = !calm && position < .73;
+      paint(calm ? current : position);
+    }
+    function schedule() {
+      if (!queued) { queued = true; requestAnimationFrame(updateCamera); }
+    }
+    buttons.forEach((button, i) => button.addEventListener("click", () => {
+      if (reduce.matches || compact.matches) { paint(i); return; }
+      const start = cities.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: start + (cities.offsetHeight - stage.offsetHeight) * (i === 0 ? .9 : i + .03) / (buttons.length - .0001), behavior: "instant" });
+      paint(i);
+    }));
+    cities.classList.add("city-tour");
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduce.addEventListener("change", schedule);
+    updateCamera();
   }
 
   /* ---------- Waitlist (front end only) ---------- */

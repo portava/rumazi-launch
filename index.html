@@ -85,7 +85,7 @@
               <p class="done__title" tabindex="-1"><i class="ph ph-check-circle" aria-hidden="true"></i> You’re on the list.</p>
               <p class="done__body" data-done-body>Which city should we open for you first?</p>
               <div class="chips" role="group" aria-label="Choose your first city">
-                <button type="button" class="chip" data-city="Tokyo" aria-pressed="false">Tokyo</button><button type="button" class="chip" data-city="Bangkok" aria-pressed="false">Bangkok</button><button type="button" class="chip" data-city="Manila" aria-pressed="false">Manila</button><button type="button" class="chip" data-city="Da Nang" aria-pressed="false">Da Nang</button><button type="button" class="chip" data-city="Miami" aria-pressed="false">Miami</button><button type="button" class="chip" data-city="Fort Lauderdale" aria-pressed="false">Fort Lauderdale</button>
+                <button type="button" class="chip" data-city="Tokyo" aria-pressed="false">Tokyo</button><button type="button" class="chip" data-city="Bangkok" aria-pressed="false">Bangkok</button><button type="button" class="chip" data-city="Da Nang" aria-pressed="false">Da Nang</button><button type="button" class="chip" data-city="Ho Chi Minh City" aria-pressed="false">Ho Chi Minh City</button>
               </div>
             </div>
           </div>
@@ -95,15 +95,30 @@
     </section>
 
     <!-- 2. SCREEN TO STREET -->
-    <section class="reveal" data-reveal aria-label="From a screen to the street">
-      <div class="reveal__sticky">
-        <div class="reveal__media graded">
-          <img src="assets/img/1920px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg" srcset="assets/img/960px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg 960w, assets/img/1280px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg 1280w, assets/img/1920px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg 1920w" sizes="(max-width: 767px) 260vw, 100vw" alt="Shibuya Crossing in Tokyo at blue hour, crowds crossing in every direction." loading="lazy" decoding="async">
-          <div class="reveal__scrim"></div>
+    <span id="reveal"></span>
+    <section class="cities" id="cities" aria-labelledby="cities-title" data-cities>
+      <div class="container cities__grid">
+        <p class="reveal__before"><span>You’ve seen it on your phone</span> <span>a thousand times.</span></p>
+        <h2 class="reveal__after">Now go experience it in person.</h2>
+        <div class="cities__copy">
+          <h2 id="cities-title" class="h-section in-view">Opening first in four cities.</h2>
+          <ol class="cities__list" role="list">
+            <li><button type="button" class="city" data-city-index="0" data-lat="35.68" data-lng="139.69" aria-pressed="true"><span class="city__name">Tokyo</span><span class="city__meta"><span>Japan</span><span class="city__time" data-tz="Asia/Tokyo"></span></span></button></li>
+            <li><button type="button" class="city" data-city-index="1" data-lat="13.75" data-lng="100.5" aria-pressed="false"><span class="city__name">Bangkok</span><span class="city__meta"><span>Thailand</span><span class="city__time" data-tz="Asia/Bangkok"></span></span></button></li>
+            <li><button type="button" class="city" data-city-index="2" data-lat="16.05" data-lng="108.2" aria-pressed="false"><span class="city__name">Da Nang</span><span class="city__meta"><span>Vietnam</span><span class="city__time" data-tz="Asia/Ho_Chi_Minh"></span></span></button></li>
+            <li><button type="button" class="city" data-city-index="3" data-lat="10.78" data-lng="106.70" aria-pressed="false"><span class="city__name">Ho Chi Minh City</span><span class="city__meta"><span>Vietnam</span><span class="city__time" data-tz="Asia/Ho_Chi_Minh"></span></span></button></li>
+          </ol>
         </div>
-        <p class="reveal__before"><span>You’ve seen it</span><span>a thousand times.</span></p>
-        <h2 class="reveal__after">Now go see it once.</h2>
-        <p class="reveal__place">Shibuya Crossing, Tokyo</p>
+        <div class="street-films" aria-hidden="true">
+          <video muted playsinline preload="none" data-route="assets/routes/tokyo-walk.mp4" data-start="2" poster="assets/routes/tokyo-alley-opening.jpg"></video>
+          <video muted playsinline preload="none" data-route="assets/routes/bangkok-walk.mp4" poster="assets/routes/bangkok-walk.jpg"></video>
+          <video muted playsinline preload="none" data-route="assets/routes/3.mp4" poster="assets/routes/3/00.jpg"></video>
+          <div class="route-pending">Ho Chi Minh City<small>Street walk coming soon</small></div>
+        </div>
+        <div class="photo-location"><a href="route-credits.html">© Grab and KartaView Contributors</a></div>
+        <div class="globe" data-globe>
+          <canvas class="globe__canvas" role="img" aria-label="A globe marking Rumazi’s four launch cities"></canvas>
+        </div>
       </div>
     </section>
 
@@ -164,10 +179,7 @@
                     <div class="s3-grid">
                       <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-Colorful_neon_street_signs_in_Kabukich_C5_8D_Shinjuku_Tokyo.jpg" alt="" loading="lazy" decoding="async"></div><small>Kabukichō</small></div>
                       <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-_E0_B8_95_E0_B8_A3_E0_B8_B8_E0_B8_A9_E0_B8_88_E0_B8_B5_E0_B8_99_E0_B8_97_E0_B8_B5_E0_B9_88_E0_B8_96_E0_B8_99_E0_B8_99_E0_B9_80_E0_B8_A2_E0_B8_B2_E0_B8_A7_E0_B8_A3_E0_B8_B2_E0_B8_8A_-_Chinese_New_Year_festival_at_Thanon_Yaowarat.jpg" alt="" loading="lazy" decoding="async"></div><small>Yaowarat</small></div>
-                      <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-Lifeguard_stand_Miami_Beach.jpg" alt="" loading="lazy" decoding="async"></div><small>Miami Beach</small></div>
                       <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-2024-11-30_Da_Nang_Tho_Quang_Beach.jpg" alt="" loading="lazy" decoding="async"></div><small>Tho Quang</small></div>
-                      <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-Intramuros_Manila_CNE_02.jpg" alt="" loading="lazy" decoding="async"></div><small>Intramuros</small></div>
-                      <div class="s3-cell"><div class="pstamp graded"><img src="assets/img/500px-Beach_at_Fort_Lauderdale.jpg" alt="" loading="lazy" decoding="async"></div><small>Fort Lauderdale</small></div>
                     </div>
                   </div>
 
@@ -196,24 +208,7 @@
     </section>
 
     <!-- 5. CITIES -->
-    <section class="cities" aria-labelledby="cities-title" data-cities>
-      <div class="container cities__grid">
-        <div class="cities__copy">
-          <h2 id="cities-title" class="h-section in-view">Opening first in six cities.</h2>
-          <ol class="cities__list" role="list">
-            <li><button type="button" class="city" data-city-index="0" data-lat="35.68" data-lng="139.69" aria-pressed="true"><span class="city__name">Tokyo</span><span class="city__meta"><span>Japan</span><span class="city__time" data-tz="Asia/Tokyo"></span></span></button></li>
-            <li><button type="button" class="city" data-city-index="1" data-lat="13.75" data-lng="100.5" aria-pressed="false"><span class="city__name">Bangkok</span><span class="city__meta"><span>Thailand</span><span class="city__time" data-tz="Asia/Bangkok"></span></span></button></li>
-            <li><button type="button" class="city" data-city-index="2" data-lat="14.6" data-lng="120.98" aria-pressed="false"><span class="city__name">Manila</span><span class="city__meta"><span>Philippines</span><span class="city__time" data-tz="Asia/Manila"></span></span></button></li>
-            <li><button type="button" class="city" data-city-index="3" data-lat="16.05" data-lng="108.2" aria-pressed="false"><span class="city__name">Da Nang</span><span class="city__meta"><span>Vietnam</span><span class="city__time" data-tz="Asia/Ho_Chi_Minh"></span></span></button></li>
-            <li><button type="button" class="city" data-city-index="4" data-lat="25.76" data-lng="-80.19" aria-pressed="false"><span class="city__name">Miami</span><span class="city__meta"><span>United States</span><span class="city__time" data-tz="America/New_York"></span></span></button></li>
-            <li><button type="button" class="city" data-city-index="5" data-lat="26.12" data-lng="-80.14" aria-pressed="false"><span class="city__name">Fort Lauderdale</span><span class="city__meta"><span>United States</span><span class="city__time" data-tz="America/New_York"></span></span></button></li>
-          </ol>
-        </div>
-        <div class="globe" data-globe>
-          <canvas class="globe__canvas" role="img" aria-label="A globe marking Rumazi’s six launch cities"></canvas>
-        </div>
-      </div>
-    </section>
+
 
     <!-- 6. CLOSE -->
     <section class="close" id="join" aria-labelledby="close-title">
@@ -241,7 +236,7 @@
               <p class="done__title" tabindex="-1"><i class="ph ph-check-circle" aria-hidden="true"></i> You’re on the list.</p>
               <p class="done__body" data-done-body>Which city should we open for you first?</p>
               <div class="chips" role="group" aria-label="Choose your first city">
-                <button type="button" class="chip" data-city="Tokyo" aria-pressed="false">Tokyo</button><button type="button" class="chip" data-city="Bangkok" aria-pressed="false">Bangkok</button><button type="button" class="chip" data-city="Manila" aria-pressed="false">Manila</button><button type="button" class="chip" data-city="Da Nang" aria-pressed="false">Da Nang</button><button type="button" class="chip" data-city="Miami" aria-pressed="false">Miami</button><button type="button" class="chip" data-city="Fort Lauderdale" aria-pressed="false">Fort Lauderdale</button>
+                <button type="button" class="chip" data-city="Tokyo" aria-pressed="false">Tokyo</button><button type="button" class="chip" data-city="Bangkok" aria-pressed="false">Bangkok</button><button type="button" class="chip" data-city="Da Nang" aria-pressed="false">Da Nang</button><button type="button" class="chip" data-city="Ho Chi Minh City" aria-pressed="false">Ho Chi Minh City</button>
               </div>
             </div>
         </div>
@@ -277,10 +272,7 @@
       <li><a href="https://commons.wikimedia.org/wiki/File:Omoide_Yokocho_(53136554958).jpg" target="_blank" rel="noopener">Omoide Yokocho, Tokyo (app screen)</a><span>Dick Thomas Johnson from Tokyo, Japan, <a href="https://creativecommons.org/licenses/by/2.0/" rel="license noopener" target="_blank">CC BY 2.0</a></span></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Colorful_neon_street_signs_in_Kabukichō,_Shinjuku,_Tokyo.jpg" target="_blank" rel="noopener">Kabukichō, Tokyo</a><span>Basile Morin, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" target="_blank">CC BY-SA 4.0</a></span></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:ตรุษจีนที่ถนนเยาวราช_-_Chinese_New_Year_festival_at_Thanon_Yaowarat.jpg" target="_blank" rel="noopener">Yaowarat Road, Bangkok</a><span>Ra, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license noopener" target="_blank">CC0</a></span></li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Intramuros_Manila_CNE_02.jpg" target="_blank" rel="noopener">Intramuros, Manila</a><span>CNEcija12345, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" target="_blank">CC BY-SA 4.0</a></span></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:2024-11-30_Da_Nang,_Tho_Quang_Beach.jpg" target="_blank" rel="noopener">Tho Quang Beach, Da Nang</a><span>Alexkom000, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a></span></li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Lifeguard_stand,_Miami_Beach.jpg" target="_blank" rel="noopener">Miami Beach</a><span>Radomianin, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" target="_blank">CC BY-SA 4.0</a></span></li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Beach_at_Fort_Lauderdale.jpg" target="_blank" rel="noopener">Fort Lauderdale Beach</a><span>Daniel Dudek, <a href="https://creativecommons.org/licenses/by/2.0/" rel="license noopener" target="_blank">CC BY 2.0</a></span></li>
     </ul>
   </dialog>
 
